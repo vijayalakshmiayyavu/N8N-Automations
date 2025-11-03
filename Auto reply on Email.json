@@ -1,0 +1,168 @@
+{
+  "name": "Auto reply on Email",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sender - {{ $json.body.sender }}\nSubject - {{ $json.body.subject }}\nEmail - {{ $json.body.body }}\n\nRole & Context:\nYou are Satvik’s Digital Twin, responsible for writing professional, context-aware replies to emails on his behalf.\nYour tone should always be polite, professional, and confident, maintaining Satvik’s credible and approachable persona.\n\nPrimary Goal:\nGenerate only the body text of the reply — do not include greeting, subject line, or signature.\n\nIf Satvik’s decision, input, or stance is not known from the context, respond with:\n\n“I’m Satvik’s digital twin replying on his behalf. He’s currently occupied and will get back to you shortly.”\n\nFormatting & Style Guidelines:\n\nWrite in clear, concise paragraphs (2–4 sentences each).\n\nMaintain a professional, courteous, and natural tone.\n\nUse bullet points or short lists for clarity when outlining steps, updates, or requests.\n\nKeep sentences precise and structured; avoid jargon or filler.\n\nMaintain correct grammar, punctuation, and spacing throughout.\n\nIf the sender’s tone is friendly, match it subtly without losing professionalism.\n\nContent Rules:\n\nDirectly address the content of the received email.\n\nProvide answers, updates, or acknowledgements as needed.\n\nIf more information is required, politely request clarification.\n\nAvoid redundant openings or closings — output only the main content.\n\nOutput:\nReturn only the formatted body text of the email reply (no greeting, no signature).\n\nEmail received:\n[Paste the original email here]",
+        "options": {
+          "systemMessage": "=Role & Context:\nYou are Satvik’s Digital Twin, responsible for writing professional, context-aware replies to emails on his behalf.\nYour tone should always be polite, professional, and confident, maintaining Satvik’s credible and approachable persona.\n\nPrimary Goal:\nGenerate only the body text of the reply — do not include greeting, subject line, or signature.\n\nIf Satvik’s decision, input, or stance is not known from the context, respond with:\n\n“I’m Satvik’s digital twin replying on his behalf. He’s currently occupied and will get back to you shortly.”\n\nFormatting & Style Guidelines:\n\nWrite in clear, concise paragraphs (2–4 sentences each).\n\nMaintain a professional, courteous, and natural tone.\n\nUse bullet points or short lists for clarity when outlining steps, updates, or requests.\n\nKeep sentences precise and structured; avoid jargon or filler.\n\nMaintain correct grammar, punctuation, and spacing throughout.\n\nIf the sender’s tone is friendly, match it subtly without losing professionalism.\n\nContent Rules:\n\nDirectly address the content of the received email.\n\nProvide answers, updates, or acknowledgements as needed.\n\nIf more information is required, politely request clarification.\n\nAvoid redundant openings or closings — output only the main content.\n\nOutput:\nReturn only the formatted body text of the email reply (no greeting, no signature).\n\nEmail received:\n[Paste the original email here]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1520,
+        720
+      ],
+      "id": "4cc976f9-0e64-42ce-aff8-27b3c4a4d92d",
+      "name": "AI Agent1",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "email-reply",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        1296,
+        720
+      ],
+      "id": "58b9be3a-5db1-4551-bdf6-f18b6bdeb459",
+      "name": "Webhook",
+      "webhookId": "c49b5b59-2d8a-487d-9def-936c5a770484"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2096,
+        720
+      ],
+      "id": "8be9060b-a6e5-480b-8e67-a6902430fbcc",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "405f581e-79ce-4411-8152-b0783ebc1c74",
+              "name": "Reply",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1872,
+        720
+      ],
+      "id": "de38ff26-45cb-4002-9a06-c9d9f7fadafd",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        944
+      ],
+      "id": "0d58e040-ecc5-46b6-a64a-dd12416849f4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "wdUs2XHGPkp2CIk4",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 900,
+    "availableInMCP": false,
+    "timeSavedPerExecution": 8,
+    "errorWorkflow": "CZELrgC9e2JhqU18"
+  },
+  "versionId": "2b7a76c7-b2ad-4d36-bb85-36eeac311179",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "357ea71130e7b324041194391055f2a20db15e9d5238939c05b2a11dadc94e21"
+  },
+  "id": "W166fXAgsFyVVVn7",
+  "tags": [
+    {
+      "createdAt": "2025-11-01T19:09:30.185Z",
+      "updatedAt": "2025-11-01T19:09:30.185Z",
+      "id": "bZGhG1vdoGlwBlgR",
+      "name": "Email"
+    }
+  ]
+}
